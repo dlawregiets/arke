@@ -1,0 +1,12 @@
+[90m11:15PM[0m DBG [1mamqp091/amqp091.go:1967[0m[36m >[0m poc-e7f12823 connecting without TLS: 192.168.1.25:5672 [36msource=[0marke [36mversion=[0m1
+[90m11:15PM[0m [32mINF[0m [1mamqp091/amqp091.go:1987[0m[36m >[0m [1mpoc-e7f12823 is connected[0m [36msource=[0marke [36mversion=[0m1
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x10 pc=0x1677859]
+
+goroutine 86 [running]:
+github.com/sassoftware/arke/internal/provider/connectors/amqp091.(*amqp091provider).Retry(0xe1481b161f0, {0x1ced4b8, 0xe14818101b0}, 0x0, {0xe1481b10d10, 0xb}, 0x5)
+	/home/ds/code/arke/internal/provider/connectors/amqp091/amqp091.go:314 +0x1b9
+github.com/sassoftware/arke/internal/server.(*ConsumerServer).Consume.func5()
+	/home/ds/code/arke/internal/server/server.go:346 +0x183
+created by github.com/sassoftware/arke/internal/server.(*ConsumerServer).Consume in goroutine 84
+	/home/ds/code/arke/internal/server/server.go:337 +0x996

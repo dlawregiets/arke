@@ -1,0 +1,14 @@
+google.golang.org/grpc.getChainStreamHandler.func1({0x197a2c0?, 0x2d36b60?}, {0x1cf6fd8?, 0x2d8bb86dcb40?})
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1586 +0x153
+github.com/sassoftware/arke/internal/server/prometheus.StreamInterceptor({0x197a2c0, 0x2d36b60}, {0x1cf70b0, 0x2d8bb863c600}, 0x2d8bb87ba0f0?, 0x2d8bb85ac280)
+	/home/ds/code/arke/internal/server/prometheus/interceptors.go:135 +0x2de
+google.golang.org/grpc.NewServer.chainStreamServerInterceptors.chainStreamInterceptors.func2({0x197a2c0, 0x2d36b60}, {0x1cf70b0, 0x2d8bb863c600}, 0x2d8bb87ba0f0, 0x2d8bb85ac240?)
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1577 +0x7c
+google.golang.org/grpc.(*Server).processStreamingRPC(0x2d8bb86e2008, {0x1ced4b8, 0x2d8bb867d4d0}, 0x2d8bb8576b60, 0x2d8bb86f6cf0, 0x2cecfa0, 0x0)
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1736 +0x1151
+google.golang.org/grpc.(*Server).handleStream(0x2d8bb86e2008, {0x1ceed60, 0x2d8bb8752000}, 0x2d8bb8576b60)
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1862 +0xaa5
+google.golang.org/grpc.(*Server).serveStreams.func2.1()
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1078 +0x7f
+created by google.golang.org/grpc.(*Server).serveStreams.func2 in goroutine 82
+	/home/ds/go/pkg/mod/google.golang.org/grpc@v1.82.0/server.go:1089 +0x11d
