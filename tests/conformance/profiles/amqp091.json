@@ -1,0 +1,30 @@
+{
+  "name": "amqp091",
+  "provider": "amqp091",
+  "broker": {
+    "host": "localhost",
+    "port": 5672,
+    "username": "guest",
+    "password": "guest"
+  },
+  "capabilities": [
+    "queue.dead-letter",
+    "queue.ttl",
+    "queue.filters",
+    "queue.declare-only",
+    "queue.topic-exchange",
+    "queue.exclusive",
+    "queue.single-active-consumer",
+    "stream.core",
+    "stream.dedup",
+    "stream.offset-first",
+    "stream.offset-continue",
+    "stream.offset-next",
+    "stream.offset-integer",
+    "stream.consumer-group",
+    "stream.source-stats",
+    "stats.message-count",
+    "stats.consumer-count",
+    "auth.reject-bad-credentials"
+  ]
+}
