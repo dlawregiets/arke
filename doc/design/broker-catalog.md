@@ -148,6 +148,11 @@ API, waits briefly until exclusive and auto-delete entities are gone, takes the
 A test failure still writes the observed file, but the runner does not merge
 failed tests into the committed catalog and exits non-zero.
 
+A skipped test (`--- SKIP:` in the test binary's verbose output) is not
+catalogued: the runner ignores its observed file, capture does not create or
+merge a file for it, and check prints it as skipped without comparing. This
+covers permanently skipped tests and tests that skip based on environment.
+
 ### Runner
 
 `cmd/catalog capture|check|diff`:
@@ -206,19 +211,24 @@ indented):
 ### Normalization and merging
 
 Masked before storing: UUIDs (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` →
-`<uuid>`) and RabbitMQ server-generated names (`amq.gen-<random>` →
-`amq.gen-<random>`), in entity names, binding source/destination/routing keys,
-and string values inside arguments. The real name is kept once in
-`example_name` and is never overwritten after the first observation.
+`<uuid>`), RabbitMQ server-generated names (`amq.gen-<random>` →
+`amq.gen-<random>`), and 10-digit Unix-second timestamps (`1xxxxxxxxx` →
+`<timestamp>`), in entity names, binding source/destination/routing keys, and
+string values inside arguments. The real name is kept once in `example_name`
+and is never overwritten after the first observation.
 
-Capture merge rules for an existing catalog file:
+Capture merge rules for an existing catalog file (union-only):
 
 - Entities are keyed by `kind` + normalized `name`.
 - New entities are added; bindings are unioned; `phases` is unioned;
   `observations` increases by one per capture run.
+- Capture never removes an entity or binding from a committed file. Removing an
+  entry is a manual, reviewed edit.
 - If an existing entity's scalar properties or a binding's arguments differ
   from the new observation, the committed value is kept, the conflict is
   printed with the test name, and the run exits non-zero so a person reviews it.
+- Catalog files for tests that are no longer in the test list are left alone by
+  capture (a warning is printed); check reports them as drift.
 
 ### Tests for the new code
 
