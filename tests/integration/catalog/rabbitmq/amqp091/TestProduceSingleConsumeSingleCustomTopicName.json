@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestProduceSingleConsumeSingleCustomTopicName",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sastest.topic",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.topic"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TPSCSCTN.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sastest.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TPSCSCTN",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TPSCSCTN.Consumer.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TPSCSCTN.Consumer2.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sastest.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TPSCSCTN",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TPSCSCTN.Consumer2.quorum"
+    }
+  ]
+}

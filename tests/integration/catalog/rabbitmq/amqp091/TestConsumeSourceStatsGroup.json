@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestConsumeSourceStatsGroup",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sas.test.proxy.TCSS.queue.\u003cuuid\u003e",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.queue.67be32d2-f97e-4c54-a3e5-7b8dced612ea"
+    },
+    {
+      "kind": "exchange",
+      "name": "sas.test.proxy.TCSS.queue.zero.\u003cuuid\u003e",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.queue.zero.67be32d2-f97e-4c54-a3e5-7b8dced612ea"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCSS.queue.\u003cuuid\u003e.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sas.test.proxy.TCSS.queue.\u003cuuid\u003e",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TCSS.queue.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.queue.67be32d2-f97e-4c54-a3e5-7b8dced612ea.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCSS.queue.zero.\u003cuuid\u003e.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sas.test.proxy.TCSS.queue.zero.\u003cuuid\u003e",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TCSS.queue.zero.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.queue.zero.67be32d2-f97e-4c54-a3e5-7b8dced612ea.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCSS.stream.\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.stream.67be32d2-f97e-4c54-a3e5-7b8dced612ea"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCSS.stream.zero.\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCSS.stream.zero.67be32d2-f97e-4c54-a3e5-7b8dced612ea"
+    }
+  ]
+}

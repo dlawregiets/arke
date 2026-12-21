@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestProduceSingleConsumeRetry",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sastest.topic.\u003cuuid\u003e",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.topic.ef5093d9-425e-45d2-bcde-d9e9b20540d4"
+    },
+    {
+      "kind": "exchange",
+      "name": "sastest.topic.\u003cuuid\u003e.retry.2s",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.topic.ef5093d9-425e-45d2-bcde-d9e9b20540d4.retry.2s"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TPSCR.Consumer.\u003cuuid\u003e.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sastest.topic.\u003cuuid\u003e",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TPSCR.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TPSCR.Consumer.ef5093d9-425e-45d2-bcde-d9e9b20540d4.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sastest.topic.\u003cuuid\u003e.retry.2s",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-message-ttl": 2000,
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sastest.topic.\u003cuuid\u003e.retry.2s",
+          "destination_type": "queue",
+          "routing_key": "#",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.topic.ef5093d9-425e-45d2-bcde-d9e9b20540d4.retry.2s"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestProduceOneConsumeOneWithConfirm",
+  "entities": [
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.PubOne.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.PubOne",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.PubOne.Consumer.quorum"
+    }
+  ]
+}

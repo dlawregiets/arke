@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestDLQPolicy",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sas.dlq",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.dlq"
+    },
+    {
+      "kind": "exchange",
+      "name": "sastest.dlq-notdefault",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.dlq-notdefault"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDLQPolicy.sas.dlq.Consumer.dlq",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      },
+      "bindings": [
+        {
+          "source": "sas.dlq",
+          "destination_type": "queue",
+          "routing_key": "deadlettersubject",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDLQPolicy.sas.dlq.Consumer.dlq"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDLQPolicy.sas.dlq.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-dead-letter-exchange": "sas.dlq",
+        "x-dead-letter-routing-key": "deadlettersubject",
+        "x-message-ttl": 5000,
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TDLQPolicy.sas.dlq",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDLQPolicy.sas.dlq.Consumer.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDLQPolicy.sastest.dlq-notdefault.Consumer.dlq",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      },
+      "bindings": [
+        {
+          "source": "sastest.dlq-notdefault",
+          "destination_type": "queue",
+          "routing_key": "deadlettersubject",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDLQPolicy.sastest.dlq-notdefault.Consumer.dlq"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDLQPolicy.sastest.dlq-notdefault.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-dead-letter-exchange": "sastest.dlq-notdefault",
+        "x-dead-letter-routing-key": "deadlettersubject",
+        "x-message-ttl": 5000,
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TDLQPolicy.sastest.dlq-notdefault",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDLQPolicy.sastest.dlq-notdefault.Consumer.quorum"
+    }
+  ]
+}

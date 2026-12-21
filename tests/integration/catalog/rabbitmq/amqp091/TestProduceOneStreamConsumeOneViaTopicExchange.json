@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestProduceOneStreamConsumeOneViaTopicExchange",
+  "entities": [
+    {
+      "kind": "queue",
+      "name": "sas.test.stream.ViaTopicExchange.\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-max-age": "120s",
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.ViaTopicExchange",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.stream.ViaTopicExchange.d852f0aa-6353-4c2d-8266-d4925b03d31b"
+    }
+  ]
+}

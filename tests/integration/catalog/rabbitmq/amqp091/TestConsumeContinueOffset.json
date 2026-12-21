@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestConsumeContinueOffset",
+  "entities": [
+    {
+      "kind": "queue",
+      "name": "sas.test.stream.TCCO-\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-max-age": "120s",
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.stream.TCCO-be9375e6-8965-42c9-a6f1-c97813905dca"
+    }
+  ]
+}
