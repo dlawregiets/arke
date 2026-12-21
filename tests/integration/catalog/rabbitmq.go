@@ -114,12 +114,18 @@ func (c *RabbitClient) getNames(ctx context.Context, path string) ([]string, err
 }
 
 func (c *RabbitClient) CloseConnections(ctx context.Context) error {
-	names, err := c.getNames(ctx, "/api/connections")
-	if err != nil {
+	var connections []struct {
+		Name  string `json:"name"`
+		Vhost string `json:"vhost"`
+	}
+	if err := c.request(ctx, http.MethodGet, "/api/connections", &connections); err != nil {
 		return err
 	}
-	for _, name := range names {
-		if err := c.delete(ctx, "/api/connections/"+url.PathEscape(name)); err != nil {
+	for _, conn := range connections {
+		if conn.Vhost != "/" {
+			continue
+		}
+		if err := c.delete(ctx, "/api/connections/"+url.PathEscape(conn.Name)); err != nil {
 			return err
 		}
 	}

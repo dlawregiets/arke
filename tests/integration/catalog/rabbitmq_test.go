@@ -52,8 +52,10 @@ func (f *fakeRabbit) addQueue(name string) { f.queues[name] = map[string]any{"ty
 func (f *fakeRabbit) addExchange(name string) {
 	f.exchanges[name] = map[string]any{"type": "topic", "durable": false}
 }
-func (f *fakeRabbit) addPolicy(name string)     { f.policies[name] = map[string]any{} }
-func (f *fakeRabbit) addConnection(name string) { f.connections[name] = map[string]any{} }
+func (f *fakeRabbit) addPolicy(name string) { f.policies[name] = map[string]any{} }
+func (f *fakeRabbit) addConnection(name string) {
+	f.connections[name] = map[string]any{"vhost": "/"}
+}
 
 func (f *fakeRabbit) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	user, pass, ok := r.BasicAuth()
@@ -237,5 +239,21 @@ func TestSnapshotNormalizesAndFilters(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, again) {
 		t.Fatalf("snapshot not stable: %#v vs %#v", got, again)
+	}
+}
+
+func TestCloseConnectionsLeavesOtherVhosts(t *testing.T) {
+	fake := newFakeRabbit(t)
+	fake.addConnection("mine")
+	fake.connections["theirs"] = map[string]any{"vhost": "/other"}
+	c := NewRabbitClient(fake.server.URL, "guest", "guest")
+	if err := c.CloseConnections(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := fake.connections["mine"]; ok {
+		t.Fatalf("connection in / not deleted")
+	}
+	if _, ok := fake.connections["theirs"]; !ok {
+		t.Fatalf("connection in other vhost deleted")
 	}
 }

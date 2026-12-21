@@ -102,7 +102,7 @@ func stableSnapshot(ctx context.Context, client *catalog.RabbitClient) ([]catalo
 }
 
 func captureOpen(ctx context.Context) {
-	snapCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	snapCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	snap, err := catalogClient.Snapshot(snapCtx)
 	catalogMu.Lock()
