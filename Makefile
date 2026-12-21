@@ -187,5 +187,14 @@ failover_test: ## Runs connection-resilience and failover integration tests (req
 	export ARKE_BROKER_PASSWORD=admin ; \
 	cd tests/integration ; go test -count=1 -v -timeout 3m -tags=failover ./
 
+catalog: ## Captures RabbitMQ entities per integration test and merges them into tests/integration/catalog
+	cd tests/integration ; go run ./cmd/catalog capture
+
+catalog_check: ## Runs integration tests and fails on drift from the committed RabbitMQ catalog
+	cd tests/integration ; go run ./cmd/catalog check
+
+catalog_diff: ## Compares two catalog directories (A=<dir> B=<dir>), informational
+	cd tests/integration ; go run ./cmd/catalog diff -a "$(A)" -b "$(B)"
+
 help: ## Lists the makefile's targets
 	@grep -E '^[a-z.A-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
