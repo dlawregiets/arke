@@ -184,3 +184,116 @@ func (c *RabbitClient) deleteAll(ctx context.Context, listPath string, skip func
 func isBuiltinExchange(name string) bool {
 	return name == "" || strings.HasPrefix(name, "amq.")
 }
+
+type rawQueue struct {
+	Name       string         `json:"name"`
+	Type       string         `json:"type"`
+	Durable    bool           `json:"durable"`
+	AutoDelete bool           `json:"auto_delete"`
+	Exclusive  bool           `json:"exclusive"`
+	Arguments  map[string]any `json:"arguments"`
+}
+
+type rawExchange struct {
+	Name       string         `json:"name"`
+	Type       string         `json:"type"`
+	Durable    bool           `json:"durable"`
+	AutoDelete bool           `json:"auto_delete"`
+	Internal   bool           `json:"internal"`
+	Arguments  map[string]any `json:"arguments"`
+}
+
+type rawBinding struct {
+	Source          string         `json:"source"`
+	Destination     string         `json:"destination"`
+	DestinationType string         `json:"destination_type"`
+	RoutingKey      string         `json:"routing_key"`
+	Arguments       map[string]any `json:"arguments"`
+}
+
+// Snapshot reads the declared queues, streams, exchanges and bindings in vhost
+// "/" and returns them normalized and sorted.
+func (c *RabbitClient) Snapshot(ctx context.Context) ([]Entity, error) {
+	var queues []rawQueue
+	if err := c.request(ctx, http.MethodGet, "/api/queues/"+vhostPath, &queues); err != nil {
+		return nil, err
+	}
+	var exchanges []rawExchange
+	if err := c.request(ctx, http.MethodGet, "/api/exchanges/"+vhostPath, &exchanges); err != nil {
+		return nil, err
+	}
+	var bindings []rawBinding
+	if err := c.request(ctx, http.MethodGet, "/api/bindings/"+vhostPath, &bindings); err != nil {
+		return nil, err
+	}
+
+	entities := make([]Entity, 0, len(queues)+len(exchanges))
+	byRaw := map[string]int{}
+	for _, q := range queues {
+		typ := q.Type
+		if typ == "" {
+			typ = "classic"
+		}
+		byRaw["queue\x00"+q.Name] = len(entities)
+		entities = append(entities, Entity{
+			Kind:        "queue",
+			Name:        Normalize(q.Name),
+			Type:        typ,
+			Durable:     q.Durable,
+			AutoDelete:  q.AutoDelete,
+			Exclusive:   boolPtr(q.Exclusive),
+			Arguments:   normalizedArgs(q.Arguments),
+			Bindings:    []Binding{},
+			ExampleName: q.Name,
+		})
+	}
+	for _, e := range exchanges {
+		if isBuiltinExchange(e.Name) {
+			continue
+		}
+		byRaw["exchange\x00"+e.Name] = len(entities)
+		entities = append(entities, Entity{
+			Kind:        "exchange",
+			Name:        Normalize(e.Name),
+			Type:        e.Type,
+			Durable:     e.Durable,
+			AutoDelete:  e.AutoDelete,
+			Internal:    boolPtr(e.Internal),
+			Arguments:   normalizedArgs(e.Arguments),
+			Bindings:    []Binding{},
+			ExampleName: e.Name,
+		})
+	}
+	for _, b := range bindings {
+		if b.Source == "" {
+			continue
+		}
+		idx, ok := byRaw[b.DestinationType+"\x00"+b.Destination]
+		if !ok {
+			continue
+		}
+		entities[idx].Bindings = append(entities[idx].Bindings, Binding{
+			Source:          Normalize(b.Source),
+			DestinationType: b.DestinationType,
+			RoutingKey:      Normalize(b.RoutingKey),
+			Arguments:       normalizedArgs(b.Arguments),
+		})
+	}
+	for i := range entities {
+		sortBindings(entities[i].Bindings)
+	}
+	sortEntities(entities)
+	return entities, nil
+}
+
+func boolPtr(v bool) *bool { return &v }
+
+func normalizedArgs(m map[string]any) map[string]any {
+	if m == nil {
+		return map[string]any{}
+	}
+	if out, ok := NormalizeValue(m).(map[string]any); ok {
+		return out
+	}
+	return map[string]any{}
+}

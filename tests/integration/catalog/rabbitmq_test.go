@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -191,5 +192,50 @@ func TestCloseConnectionsDeletesAll(t *testing.T) {
 	}
 	if len(fake.connections) != 0 {
 		t.Fatalf("connections left: %v", fake.connections)
+	}
+}
+
+func TestSnapshotNormalizesAndFilters(t *testing.T) {
+	fake := newFakeRabbit(t)
+	fake.queues = map[string]map[string]any{
+		"q.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab": {"type": "classic", "durable": false, "auto_delete": false, "exclusive": true, "arguments": map[string]any{"x-queue-type": "classic"}, "messages": 7, "node": "rabbit@x", "state": "running"},
+		"sas.stream":                             {"type": "stream", "durable": true, "auto_delete": false, "exclusive": false, "arguments": map[string]any{"x-max-age": "1h"}},
+	}
+	fake.exchanges = map[string]map[string]any{
+		"amq.topic": {"type": "topic", "durable": true},
+		"":          {"type": "direct", "durable": true},
+		"sastest.topic.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab": {"type": "topic", "durable": true, "internal": false, "arguments": map[string]any{}},
+	}
+	fake.bindings = []map[string]any{
+		{"source": "amq.topic", "destination": "q.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab", "destination_type": "queue", "routing_key": "sas.test.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab", "arguments": map[string]any{}},
+		{"source": "", "destination": "q.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab", "destination_type": "queue", "routing_key": "q.4f1c2e7a-1b2c-4d5e-8f90-0123456789ab"},
+		{"source": "amq.topic", "destination": "missing", "destination_type": "queue", "routing_key": "x"},
+	}
+	c := NewRabbitClient(fake.server.URL, "guest", "guest")
+	got, err := c.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 {
+		t.Fatalf("want 3 entities, got %#v", got)
+	}
+	if got[0].Kind != "exchange" || got[0].Name != "sastest.topic.<uuid>" || got[0].Internal == nil || *got[0].Internal {
+		t.Fatalf("bad exchange: %#v", got[0])
+	}
+	if got[1].Name != "q.<uuid>" || got[1].Exclusive == nil || !*got[1].Exclusive || len(got[1].Bindings) != 1 {
+		t.Fatalf("bad queue: %#v", got[1])
+	}
+	if got[1].Bindings[0].Source != "amq.topic" || got[1].Bindings[0].RoutingKey != "sas.test.<uuid>" || got[1].Bindings[0].Arguments == nil {
+		t.Fatalf("bad binding: %#v", got[1].Bindings[0])
+	}
+	if got[2].Name != "sas.stream" || got[2].Type != "stream" || got[2].Arguments["x-max-age"] != "1h" || got[2].ExampleName != "sas.stream" {
+		t.Fatalf("bad stream: %#v", got[2])
+	}
+	again, err := c.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, again) {
+		t.Fatalf("snapshot not stable: %#v vs %#v", got, again)
 	}
 }
