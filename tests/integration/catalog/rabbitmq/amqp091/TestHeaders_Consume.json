@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestHeaders_Consume",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sastest.direct",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sastest.direct"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TH.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "sastest.direct",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TH",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TH.Consumer.quorum"
+    }
+  ]
+}

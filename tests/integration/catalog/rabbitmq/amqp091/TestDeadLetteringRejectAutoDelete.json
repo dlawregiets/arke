@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestDeadLetteringRejectAutoDelete",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sas.dlq",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.dlq"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDL.Consumer.\u003cuuid\u003e",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-dead-letter-exchange": "sas.dlq",
+        "x-dead-letter-routing-key": "deadlettersubject.\u003cuuid\u003e",
+        "x-expires": 300000,
+        "x-message-ttl": 5000,
+        "x-queue-type": "classic"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TDL.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDL.Consumer.d1d41bbc-56bb-4cc5-96da-b3760a8861d7"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TDL.Consumer.\u003cuuid\u003e.dlq",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "classic"
+      },
+      "bindings": [
+        {
+          "source": "sas.dlq",
+          "destination_type": "queue",
+          "routing_key": "deadlettersubject.\u003cuuid\u003e",
+          "arguments": {}
+        },
+        {
+          "source": "sas.dlq",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TDL.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TDL.Consumer.d1d41bbc-56bb-4cc5-96da-b3760a8861d7.dlq"
+    }
+  ]
+}

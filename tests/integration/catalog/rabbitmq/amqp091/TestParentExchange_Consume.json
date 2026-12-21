@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestParentExchange_Consume",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "test.child",
+      "type": "headers",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [
+        {
+          "source": "test.parent",
+          "destination_type": "exchange",
+          "routing_key": "sas.test.proxy.TPE.1",
+          "arguments": {}
+        },
+        {
+          "source": "test.parent",
+          "destination_type": "exchange",
+          "routing_key": "sas.test.proxy.TPE.2",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "test.child"
+    },
+    {
+      "kind": "exchange",
+      "name": "test.parent",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "test.parent"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TPE.Consumer.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "test.child",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TPE.1",
+          "arguments": {}
+        },
+        {
+          "source": "test.child",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TPE.2",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TPE.Consumer.quorum"
+    }
+  ]
+}

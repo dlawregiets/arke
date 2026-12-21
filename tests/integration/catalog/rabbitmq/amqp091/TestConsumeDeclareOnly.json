@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestConsumeDeclareOnly",
+  "entities": [
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCDO.queue.\u003cuuid\u003e.quorum",
+      "type": "quorum",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-type": "quorum"
+      },
+      "bindings": [
+        {
+          "source": "amq.topic",
+          "destination_type": "queue",
+          "routing_key": "sas.test.proxy.TCDO.queue.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCDO.queue.67cbfee9-c6ed-4061-bd55-647a78b5e5b2.quorum"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.proxy.TCDO.stream.\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.proxy.TCDO.stream.29f93123-49f0-433c-8071-a8736b4ad348"
+    }
+  ]
+}

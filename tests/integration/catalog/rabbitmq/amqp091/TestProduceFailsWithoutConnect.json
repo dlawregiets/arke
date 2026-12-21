@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestProduceFailsWithoutConnect",
+  "entities": []
+}

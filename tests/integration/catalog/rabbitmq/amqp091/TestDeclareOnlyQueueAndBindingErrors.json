@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "TestDeclareOnlyQueueAndBindingErrors",
+  "entities": [
+    {
+      "kind": "exchange",
+      "name": "sas.test.declare.queue.err.exchange.\u003cuuid\u003e",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {},
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.declare.queue.err.exchange.ed45a318-a063-4a4b-a7f7-26066278bc95"
+    },
+    {
+      "kind": "queue",
+      "name": "sas.test.declare.queue.err.\u003cuuid\u003e",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-expires": 300000,
+        "x-message-ttl": 100,
+        "x-queue-type": "classic"
+      },
+      "bindings": [
+        {
+          "source": "sas.test.declare.queue.err.exchange.\u003cuuid\u003e",
+          "destination_type": "queue",
+          "routing_key": "sas.test.declare.queue.err.subject.\u003cuuid\u003e",
+          "arguments": {}
+        }
+      ],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "sas.test.declare.queue.err.ed45a318-a063-4a4b-a7f7-26066278bc95"
+    }
+  ]
+}

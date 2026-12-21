@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "broker": "rabbitmq",
+  "provider": "amqp091",
+  "test": "Test_SourceStatsNoStream",
+  "entities": [
+    {
+      "kind": "queue",
+      "name": "noname-\u003cuuid\u003e",
+      "type": "stream",
+      "durable": true,
+      "auto_delete": false,
+      "exclusive": false,
+      "arguments": {
+        "x-queue-leader-locator": "least-leaders",
+        "x-queue-type": "stream"
+      },
+      "bindings": [],
+      "phases": [
+        "open",
+        "closed"
+      ],
+      "observations": 2,
+      "example_name": "noname-d18e6062-d7b8-471b-bcc4-a06b1e35b8e8"
+    }
+  ]
+}
