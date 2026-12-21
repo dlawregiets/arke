@@ -66,7 +66,7 @@ func connect() *grpc.ClientConn {
 	defer cancel()
 
 	// Attempt a non-TLS connection to arke first
-	conn, err = grpc.NewClient(arkeAddress(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err = grpc.NewClient(arkeAddress(), grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithUnaryInterceptor(catalogUnaryInterceptor))
 	if err != nil {
 		log.Fatalf("could not connect: %v", err)
 	}
@@ -86,7 +86,7 @@ func connect() *grpc.ClientConn {
 		}
 		tlsConfig := &tls.Config{RootCAs: cp}
 
-		conn, _ = grpc.NewClient(arkeAddress(), grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))) // , grpc.WithInsecure()
+		conn, _ = grpc.NewClient(arkeAddress(), grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig)), grpc.WithUnaryInterceptor(catalogUnaryInterceptor)) // , grpc.WithInsecure()
 
 		c := healthpb.NewHealthClient(conn)
 		resp, err = c.Check(ctx, &healthpb.HealthCheckRequest{Service: "arke"})
