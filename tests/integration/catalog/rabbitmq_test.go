@@ -51,7 +51,7 @@ func (f *fakeRabbit) addQueue(name string) { f.queues[name] = map[string]any{"ty
 func (f *fakeRabbit) addExchange(name string) {
 	f.exchanges[name] = map[string]any{"type": "topic", "durable": false}
 }
-func (f *fakeRabbit) addPolicy(name string)    { f.policies[name] = map[string]any{} }
+func (f *fakeRabbit) addPolicy(name string)     { f.policies[name] = map[string]any{} }
 func (f *fakeRabbit) addConnection(name string) { f.connections[name] = map[string]any{} }
 
 func (f *fakeRabbit) ServeHTTP(w http.ResponseWriter, r *http.Request) {
