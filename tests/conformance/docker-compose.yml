@@ -1,0 +1,36 @@
+---
+services:
+  rabbitmq:
+    build:
+      context: ../integration
+      dockerfile: Dockerfile.rabbitmq
+    image: conformance_rabbitmq:latest
+    hostname: rabbitmq
+    volumes:
+      - ../integration/certs:/certs
+      - ../integration/rabbitmq.conf:/etc/rabbitmq/conf.d/00-rabbitmq.conf
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  arke:
+    build:
+      context: ../integration
+      dockerfile: Dockerfile.arke
+    image: conformance_arke:latest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "50051:50051"
+    environment:
+      - ARKE_LOG_FORMAT=term
+      - ARKE_LOG_LEVEL=debug
+      - OTEL_SDK_DISABLED=true
+      - GOCOVERDIR=/tmp
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/50051'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
