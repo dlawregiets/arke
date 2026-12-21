@@ -160,3 +160,43 @@ func TestMergeFileCreatesNew(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestObservedUnionsBindings(t *testing.T) {
+	q1 := Entity{Kind: "queue", Name: "q1", Type: "classic"}
+	open := []Entity{q1}
+	open[0].Bindings = []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r1", Arguments: map[string]any{}}}
+	closed := []Entity{q1}
+	closed[0].Bindings = []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r2", Arguments: map[string]any{}}}
+	got := Observed("T", "rabbitmq", "amqp091", open, closed)
+	if len(got.Entities[0].Bindings) != 2 {
+		t.Fatalf("bindings lost: %#v", got.Entities[0].Bindings)
+	}
+}
+
+func TestUnionDeduplicatesNilAndEmptyArgs(t *testing.T) {
+	a := []Entity{{Kind: "queue", Name: "q1", Bindings: []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r"}}}}
+	b := []Entity{{Kind: "queue", Name: "q1", Bindings: []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r", Arguments: map[string]any{}}}}}
+	got := Union(a, b)
+	if len(got[0].Bindings) != 1 {
+		t.Fatalf("duplicate binding: %#v", got[0].Bindings)
+	}
+	if got[0].Bindings[0].Arguments == nil {
+		t.Fatalf("arguments not normalized: %#v", got[0].Bindings[0])
+	}
+}
+
+func TestMergeBindingArgumentConflictKeepsCommitted(t *testing.T) {
+	committed := &Catalog{SchemaVersion: 1, Broker: "rabbitmq", Provider: "amqp091", Test: "T", Entities: []Entity{
+		{Kind: "queue", Name: "q1", Type: "classic", Arguments: map[string]any{}, Bindings: []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r", Arguments: map[string]any{"x-match": "all"}}}, Phases: []string{"open"}, Observations: 1},
+	}}
+	observed := &Catalog{SchemaVersion: 1, Broker: "rabbitmq", Provider: "amqp091", Test: "T", Entities: []Entity{
+		{Kind: "queue", Name: "q1", Type: "classic", Arguments: map[string]any{}, Bindings: []Binding{{Source: "amq.topic", DestinationType: "queue", RoutingKey: "r", Arguments: map[string]any{"x-match": "any"}}}, Phases: []string{"open"}, Observations: 1},
+	}}
+	merged, conflicts := Merge(committed, observed)
+	if len(conflicts) != 1 || !strings.Contains(conflicts[0], "binding") || !strings.Contains(conflicts[0], "arguments") {
+		t.Fatalf("want binding arguments conflict, got %v", conflicts)
+	}
+	if len(merged.Entities[0].Bindings) != 1 || merged.Entities[0].Bindings[0].Arguments["x-match"] != "all" {
+		t.Fatalf("committed binding not kept: %#v", merged.Entities[0].Bindings)
+	}
+}

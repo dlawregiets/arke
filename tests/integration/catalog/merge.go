@@ -15,7 +15,7 @@ import (
 func entityKey(kind, name string) string { return kind + "\x00" + name }
 
 func bindingKey(b Binding) string {
-	return b.Source + "\x00" + b.DestinationType + "\x00" + b.RoutingKey + "\x00" + canonicalJSON(b.Arguments)
+	return b.Source + "\x00" + b.DestinationType + "\x00" + b.RoutingKey
 }
 
 func cloneCatalog(c *Catalog) *Catalog {
@@ -86,6 +86,7 @@ func Observed(test, broker, provider string, open, closed []Entity) *Catalog {
 				continue
 			}
 			c.Entities[idx].Phases = unionPhases(c.Entities[idx].Phases, []string{phase})
+			c.Entities[idx].Bindings = unionBindings(c.Entities[idx].Bindings, e.Bindings)
 		}
 	}
 	add(open, "open")
@@ -144,7 +145,9 @@ func mergeEntity(existing *Entity, obs Entity) []string {
 	if canonicalJSON(existing.Arguments) != canonicalJSON(obs.Arguments) {
 		conflicts = append(conflicts, fieldDiff(existing, "arguments", canonicalJSON(existing.Arguments), canonicalJSON(obs.Arguments)))
 	}
-	existing.Bindings = unionBindings(existing.Bindings, obs.Bindings)
+	mergedBindings, bindingConflicts := mergeBindings(existing, obs.Bindings)
+	existing.Bindings = mergedBindings
+	conflicts = append(conflicts, bindingConflicts...)
 	existing.Phases = unionPhases(existing.Phases, obs.Phases)
 	existing.Observations += obs.Observations
 	if existing.ExampleName == "" {
@@ -171,23 +174,57 @@ func boolPtrValue(b *bool) any {
 	return *b
 }
 
+func normalizedBinding(b Binding) Binding {
+	if b.Arguments == nil {
+		b.Arguments = map[string]any{}
+	}
+	return b
+}
+
 func unionBindings(a, b []Binding) []Binding {
 	result := make([]Binding, 0, len(a)+len(b))
 	seen := map[string]bool{}
 	for _, list := range [][]Binding{a, b} {
 		for _, binding := range list {
+			binding = normalizedBinding(binding)
 			key := bindingKey(binding)
 			if seen[key] {
 				continue
 			}
 			seen[key] = true
-			if binding.Arguments == nil {
-				binding.Arguments = map[string]any{}
-			}
 			result = append(result, binding)
 		}
 	}
 	return result
+}
+
+func mergeBindings(existing *Entity, add []Binding) ([]Binding, []string) {
+	result := make([]Binding, 0, len(existing.Bindings)+len(add))
+	index := map[string]int{}
+	for _, b := range existing.Bindings {
+		b = normalizedBinding(b)
+		key := bindingKey(b)
+		if _, ok := index[key]; ok {
+			continue
+		}
+		index[key] = len(result)
+		result = append(result, b)
+	}
+	var conflicts []string
+	for _, b := range add {
+		b = normalizedBinding(b)
+		key := bindingKey(b)
+		idx, ok := index[key]
+		if !ok {
+			index[key] = len(result)
+			result = append(result, b)
+			continue
+		}
+		if canonicalJSON(result[idx].Arguments) != canonicalJSON(b.Arguments) {
+			conflicts = append(conflicts, fmt.Sprintf("entity %s/%s: binding %s %s arguments differ (committed %s, observed %s)", existing.Kind, existing.Name, b.Source, b.RoutingKey, canonicalJSON(result[idx].Arguments), canonicalJSON(b.Arguments)))
+		}
+	}
+	return result, conflicts
 }
 
 func unionPhases(a, b []string) []string {
